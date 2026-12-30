@@ -113,8 +113,10 @@ class SearchAppElement extends HTMLElement {
     query: string,
     filters: Record<string, string>,
   ): PagefindResultData[] {
-    if (!this.glossary || filters.kind === "规则" || filters.goddess) return pagefindData;
+    if (!this.glossary || filters.kind === "规则") return pagefindData;
     const directMatches = this.glossary.terms
+      // 女神名可直接匹配，关联机制仍按 Pagefind 中的规则锚点筛选。
+      .filter((term) => !filters.goddess || (term.category === "goddess" && term.recommended_zh === filters.goddess))
       .filter((term) => !filters.category || term.category === filters.category)
       .filter((term) => !filters.confidence || term.confidence === filters.confidence)
       .filter((term) => glossaryTermMatchesQuery(term, query))

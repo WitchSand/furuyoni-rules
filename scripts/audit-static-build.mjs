@@ -75,7 +75,7 @@ for (const file of relativeFiles) {
 
 const htmlFiles = files.filter((path) => extname(path) === ".html");
 if (htmlFiles.length !== 214) fail(`HTML 页面应为 214，实际为 ${htmlFiles.length}`);
-if (files.length !== 453) fail(`总文件数应为 453，实际为 ${files.length}`);
+if (files.length !== 458) fail(`总文件数应为 458，实际为 ${files.length}`);
 const externalRuntime = /<(?:script|img|iframe|audio|video|source|embed|object)[^>]+(?:src|poster|data)=["']https?:\/\//i;
 const externalLinkResource = /<link\b(?=[^>]*\brel=["'](?:stylesheet|preload|modulepreload|icon|manifest)["'])(?=[^>]*\bhref=["']https?:\/\/)[^>]*>/i;
 const externalCssUrl = /url\(["']?https?:\/\//i;
@@ -184,8 +184,14 @@ for (const file of cssAndJsFiles) {
 }
 
 const pagefindFiles = relativeFiles.filter((file) => file.startsWith("pagefind/"));
-if (pagefindFiles.length < 5) fail("Pagefind 索引文件不完整");
-const pagefindFilterFiles = relativeFiles.filter(
+if (pagefindFiles.length !== 241) fail(`Pagefind 文件应为 241，实际为 ${pagefindFiles.length}`);
+const pagefindFragments = pagefindFiles.filter((file) => file.startsWith("pagefind/fragment/") && file.endsWith(".pf_fragment"));
+if (pagefindFragments.length !== htmlFiles.length) {
+  fail(`Pagefind 页面片段应为 ${htmlFiles.length}，实际为 ${pagefindFragments.length}`);
+}
+const pagefindIndexes = pagefindFiles.filter((file) => file.startsWith("pagefind/index/") && file.endsWith(".pf_index"));
+if (pagefindIndexes.length !== 11) fail(`Pagefind 索引分片应为 11，实际为 ${pagefindIndexes.length}`);
+const pagefindFilterFiles = pagefindFiles.filter(
   (file) => file.startsWith("pagefind/filter/") && file.endsWith(".pf_filter"),
 );
 if (pagefindFilterFiles.length !== 4) {
@@ -199,6 +205,8 @@ console.log(JSON.stringify({
   glossaryPages: glossary.terms.length,
   files: files.length,
   pagefindFiles: pagefindFiles.length,
+  pagefindFragments: pagefindFragments.length,
+  pagefindIndexes: pagefindIndexes.length,
   pagefindFilters: pagefindFilterFiles.length,
   semanticTables: semanticTableCount,
   externalRuntimeDependencies: 0,

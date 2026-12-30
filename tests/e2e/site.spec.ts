@@ -151,6 +151,26 @@ test("搜索覆盖简中、日文、社区别名、女神名、卡号与组合�
   await expect(page.locator('.search-result a[href*="/rules/additional/24/"]').first()).toBeVisible();
 });
 
+test("按女神筛选时日文原名命中对应词条且不越过筛选条件", async ({ page }) => {
+  for (const [goddess, q, id] of [
+    ["摇波", "ユリナ", "01"],
+    ["森罗", "シンラ", "07"],
+    ["希", "メグミ", "19"],
+    ["恋离", "レンリ", "22"],
+    ["安岐那", "アキナ", "23"],
+    ["御空", "ミソラ", "25"],
+  ]) {
+    await page.goto(`/search/?${new URLSearchParams({ kind: "术语", goddess, q })}`);
+    const result = page.locator(`.search-result a[href="/glossary/goddess.${id}/"]`);
+    await expect(result).toHaveCount(1);
+    await expect(result).toContainText(goddess);
+  }
+
+  await page.goto(`/search/?${new URLSearchParams({ kind: "术语", goddess: "恋离", q: "ユリナ" })}`);
+  await expect(page.locator(".search-status")).toContainText(/找到 \d+ 条结果/);
+  await expect(page.locator('.search-result a[href="/glossary/goddess.01/"]')).toHaveCount(0);
+});
+
 test("搜索面板在桌面端只绘制一个完整边框盒", async ({ page }) => {
   await page.goto("/search/");
   const searchPanel = page.locator("search-app.search-panel");
